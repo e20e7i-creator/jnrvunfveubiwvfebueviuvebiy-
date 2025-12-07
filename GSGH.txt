@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>نظام معمل الروبوت - مدارس الملك عبدالعزيز النموذجية</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Tahoma", sans-serif;
+    background: #eef1ff;
+}
+
+/* شاشة تسجيل الدخول */
+#loginScreen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(135deg,#1e3cff,#6a5acd);
+    color: white;
+}
+
+#loginBox {
+    background: rgba(255,255,255,0.2);
+    padding: 25px;
+    width: 330px;
+    border-radius: 15px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+}
+
+#loginBox input, #loginBox button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+}
+
+#loginBox button {
+    background: #00c4ff;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* لوحة التحكم */
+#app {
+    display: none;
+    height: 100vh;
+}
+
+#sidebar {
+    width: 260px;
+    background: linear-gradient(180deg,#1e3cff,#6a5acd);
+    color: white;
+    padding: 20px;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+#sidebar h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.menu-item {
+    background: rgba(255,255,255,0.2);
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.menu-item:hover {
+    background: rgba(255,255,255,0.4);
+}
+
+/* المحتوى */
+#content {
+    margin-right: 260px;
+    padding: 25px;
+    width: calc(100% - 260px);
+}
+
+.page {
+    display: none;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.small-box {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 20px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    margin-bottom: 15px;
+}
+
+/* الذكاء الاصطناعي */
+#chatBox {
+    background: white;
+    height: 250px;
+    overflow-y: auto;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<!-- شاشة الدخول -->
+<div id="loginScreen">
+    <div id="loginBox">
+        <h2>تسجيل الدخول</h2>
+        <input id="idInput" type="text" placeholder="رقم الهوية">
+        <input id="passInput" type="password" placeholder="كلمة المرور">
+        <button onclick="login()">دخول</button>
+        <p id="loginMsg"></p>
+    </div>
+</div>
+
+<!-- لوحة التحكم -->
+<div id="app">
+
+    <!-- القائمة -->
+    <div id="sidebar">
+        <h2>⚙️ معمل الروبوت</h2>
+
+        <div class="menu-item" onclick="showPage('dashboard')">🏠 الرئيسية</div>
+        <div class="menu-item" onclick="showPage('members')">👥 الأعضاء</div>
+        <div class="menu-item" onclick="showPage('coaches')">🎓 المدربين</div>
+        <div class="menu-item" onclick="showPage('inventory')">🧰 أدوات المعمل</div>
+        <div class="menu-item" onclick="showPage('projects')">🛠️ المشاريع</div>
+        <div class="menu-item" onclick="showPage('competitions')">🏆 المسابقات</div>
+        <div class="menu-item" onclick="showPage('training')">🎯 التدريب</div>
+        <div class="menu-item" onclick="showPage('attendance')">📝 الحضور</div>
+        <div class="menu-item" onclick="showPage('files')">📁 الملفات</div>
+        <div class="menu-item" onclick="showPage('ai')">🤖 الذكاء الاصطناعي</div>
+        <div class="menu-item" onclick="showPage('settings')">⚙️ الإعدادات</div>
+        <div class="menu-item" onclick="logout()">🚪 خروج</div>
+    </div>
+
+    <!-- المحتوى -->
+    <div id="content">
+
+        <!-- الصفحة الرئيسية -->
+        <div id="dashboard" class="page">
+            <h1>🏠 الصفحة الرئيسية</h1>
+
+            <div class="small-box">👥 الأعضاء: <span id="memberCount">0</span></div>
+            <div class="small-box">🎓 المدربين: <span id="coachCount">0</span></div>
+            <div class="small-box">🧰 الأدوات: <span id="toolCount">0</span></div>
+            <div class="small-box">🏆 المسابقات: <span id="compCount">0</span></div>
+
+            <div class="card">
+                <h2>مرحباً بك في نظام معمل الروبوت</h2>
+                <p>اختر من القائمة.</p>
+            </div>
+        </div>
+
+        <!-- الأعضاء -->
+        <div id="members" class="page">
+            <h1>👥 الأعضاء</h1>
+
+            <input id="memberName" placeholder="اسم العضو">
+            <select id="memberRole">
+                <option value="leader">ليدر</option>
+                <option value="member">عضو</option>
+            </select>
+            <button onclick="addMember()">إضافة عضو</button>
+
+            <div class="card" id="memberList">لا يوجد أعضاء بعد.</div>
+        </div>
+
+        <!-- المدربين -->
+        <div id="coaches" class="page">
+            <h1>🎓 المدربين</h1>
+
+            <input id="coachName" placeholder="اسم المدرب">
+            <input id="coachSpec" placeholder="التخصص">
+            <button onclick="addCoach()">إضافة مدرب</button>
+
+            <div class="card" id="coachList">لا يوجد مدربين.</div>
+        </div>
+
+        <!-- الأدوات -->
+        <div id="inventory" class="page">
+            <h1>🧰 أدوات المعمل</h1>
+
+            <input id="toolName" placeholder="اسم الأداة">
+            <input id="toolQty" type="number" placeholder="الكمية">
+            <button onclick="addTool()">إضافة أداة</button>
+
+            <div class="card" id="toolList">لا يوجد أدوات.</div>
+        </div>
+
+        <!-- المشاريع -->
+        <div id="projects" class="page">
+            <h1>🛠️ المشاريع</h1>
+
+            <input id="projName" placeholder="اسم المشروع">
+            <button onclick="addProject()">إضافة مشروع</button>
+
+            <div class="card" id="projList">لا يوجد مشاريع.</div>
+        </div>
+
+        <!-- المسابقات -->
+        <div id="competitions" class="page">
+            <h1>🏆 المسابقات</h1>
+
+            <input id="compName" placeholder="اسم المسابقة">
+            <button onclick="addComp()">إضافة مسابقة</button>
+
+            <div class="card" id="compList">لا يوجد مسابقات.</div>
+        </div>
+
+        <!-- التدريب -->
+        <div id="training" class="page">
+            <h1>🎯 التدريب</h1>
+
+            <input id="trainName" placeholder="اسم التدريب">
+            <button onclick="addTrain()">إضافة تدريب</button>
+
+            <div class="card" id="trainList">لا يوجد تدريبات.</div>
+        </div>
+
+        <!-- الحضور -->
+        <div id="attendance" class="page">
+            <h1>📝 الحضور</h1>
+
+            <input id="studName" placeholder="اسم الطالب">
+            <button onclick="addAttendance()">تسجيل حضور</button>
+
+            <div class="card" id="attList">لا يوجد حضور.</div>
+        </div>
+
+        <!-- الملفات -->
+        <div id="files" class="page">
+            <h1>📁 رفع الملفات</h1>
+
+            <input type="file" id="fileUpload">
+            <button onclick="uploadFile()">رفع</button>
+
+            <div class="card" id="fileList">لا يوجد ملفات.</div>
+        </div>
+
+        <!-- الذكاء الاصطناعي -->
+        <div id="ai" class="page">
+            <h1>🤖 الذكاء الاصطناعي</h1>
+
+            <div id="chatBox"></div>
+            <input id="aiMsg" placeholder="اكتب رسالتك...">
+            <button onclick="chatAI()">إرسال</button>
+        </div>
+
+        <!-- الإعدادات -->
+        <div id="settings" class="page">
+            <h1>⚙️ الإعدادات</h1>
+            <p>قريباً...</p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+/************** تسجيل الدخول + الرقم الصحيح **************/
+function login() {
+    let id = idInput.value.trim();
+    let pass = passInput.value.trim();
+
+    if (id === "" || pass === "") {
+        loginMsg.textContent = "❌ أدخل جميع البيانات";
+        return;
+    }
+
+    if (id === "1170186736" && pass === "1170186736") {
+        loginScreen.style.display = "none";
+        app.style.display = "flex";
+    } else {
+        loginMsg.textContent = "❌ رقم الهوية أو كلمة المرور خاطئة";
+    }
+}
+
+/************** عرض الصفحات **************/
+function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.style.display = "none");
+    document.getElementById(pageId).style.display = "block";
+}
+
+/************** الأعضاء **************/
+let members = [];
+function addMember() {
+    let name = memberName.value.trim();
+    let role = memberRole.value;
+
+    if (name === "") return;
+
+    members.push({name, role});
+    updateMembers();
+}
+
+function updateMembers() {
+    memberList.innerHTML = "";
+    members.forEach(m => {
+        memberList.innerHTML += `<p><b>${m.name}</b> — ${m.role === "leader" ? "ليدر" : "عضو"}</p>`;
+    });
+
+    memberCount.textContent = members.length;
+}
+
+/************** المدربين **************/
+let coaches = [];
+function addCoach() {
+    let name = coachName.value.trim();
+    let spec = coachSpec.value.trim();
+
+    if (!name || !spec) return;
+
+    coaches.push({name, spec});
+    updateCoaches();
+}
+
+function updateCoaches() {
+    coachList.innerHTML = "";
+    coaches.forEach(c => {
+        coachList.innerHTML += `<p><b>${c.name}</b> — ${c.spec}</p>`;
+    });
+
+    coachCount.textContent = coaches.length;
+}
+
+/************** الأدوات **************/
+let tools = [];
+function addTool() {
+    let name = toolName.value.trim();
+    let qty = toolQty.value.trim();
+
+    if (!name || !qty) return;
+
+    tools.push({name, qty});
+    updateTools();
+}
+
+function updateTools() {
+    toolList.innerHTML = "";
+    tools.forEach(t => {
+        toolList.innerHTML += `<p><b>${t.name}</b> — الكمية: ${t.qty}</p>`;
+    });
+
+    toolCount.textContent = tools.length;
+}
+
+/************** المشاريع **************/
+let projects = [];
+function addProject() {
+    let name = projName.value.trim();
+    if (!name) return;
+
+    projects.push(name);
+    updateProjects();
+}
+
+function updateProjects() {
+    projList.innerHTML = "";
+    projects.forEach(p => {
+        projList.innerHTML += `<p>${p}</p>`;
+    });
+}
+
+/************** المسابقات **************/
+let competitions = [];
+function addComp() {
+    let name = compName.value.trim();
+    if (!name) return;
+
+    competitions.push(name);
+    updateCompetitions();
+}
+
+function updateCompetitions() {
+    compList.innerHTML = "";
+    competitions.forEach(c => {
+        compList.innerHTML += `<p>${c}</p>`;
+    });
+
+    compCount.textContent = competitions.length;
+}
+
+/************** التدريب **************/
+let trainings = [];
+function addTrain() {
+    let name = trainName.value.trim();
+    if (!name) return;
+
+    trainings.push(name);
+    updateTrainings();
+}
+
+function updateTrainings() {
+    trainList.innerHTML = "";
+    trainings.forEach(t => {
+        trainList.innerHTML += `<p>${t}</p>`;
+    });
+}
+
+/************** الحضور **************/
+let attendance = [];
+function addAttendance() {
+    let name = studName.value.trim();
+    if (!name) return;
+
+    attendance.push(name);
+    attList.innerHTML += `<p>✔ ${name}</p>`;
+}
+
+/************** الملفات **************/
+let uploadedFiles = [];
+function uploadFile() {
+    let file = fileUpload.files[0];
+    if (!file) return;
+
+    uploadedFiles.push(file.name);
+    fileList.innerHTML += `<p>📁 ${file.name}</p>`;
+}
+
+/************** الذكاء الاصطناعي **************/
+function chatAI() {
+    let msg = aiMsg.value.trim();
+    if (!msg) return;
+
+    chatBox.innerHTML += `<p><b>أنت:</b> ${msg}</p>`;
+
+    let reply = "لم أفهم، وضّح أكثر.";
+
+    if (msg.includes("فكرة"))
+        reply = "فكرة: روبوت يلتقط الكور ويرتبها حسب اللون.";
+
+    if (msg.includes("سباق"))
+        reply = "للسرعة: خفّف وزن الروبوت وزود قوة المحركات.";
+
+    if (msg.includes("حساس"))
+        reply = "حساس اللون ممتاز لتتبع الخط.";
+
+    chatBox.innerHTML += `<p><b>🤖:</b> ${reply}</p>`;
+    aiMsg.value = "";
+}
+
+function logout() {
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
+
